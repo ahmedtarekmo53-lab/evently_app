@@ -1,10 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:evently_app/core/Image_app.dart';
 import 'package:evently_app/core/StringApp.dart';
-import 'package:evently_app/core/colorsApp.dart';
+import 'package:evently_app/core/app_provider.dart';
 import 'package:evently_app/core/style_app.dart';
 import 'package:evently_app/screens/onbording_screen/onboredingScreen.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class LocalizeScreen extends StatelessWidget {
   static const String routeName = '/localize';
@@ -13,138 +14,159 @@ class LocalizeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var provider = Provider.of<AppProvider>(context);
+    bool isArabic = context.locale == const Locale('ar', 'EG');
+    bool isEnglish = context.locale == const Locale('en', 'US');
+    bool isDarkMode = provider.isDarkMode();
+
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        title:Image.asset(ImageApp.logo),
-
+        elevation: 0,
+        centerTitle: true,
+        title: Image.asset(ImageApp.logo, height: 40),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 30,
           children: [
-            Image.asset(ImageApp.creative,fit: BoxFit.cover,),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [
-                Text("onboardTitle".tr(),style: StyleApp.titleStyleLocalize.copyWith(
-                    color: Theme.of(context).colorScheme.primary
-                ),),
-                Text("onboardText".tr(),style: StyleApp.descriptionStyleLocalize.copyWith(
-                    color: Theme.of(context).colorScheme.secondary
-                ),),
+            Expanded(child: Image.asset(ImageApp.creative, fit: BoxFit.contain)),
+            const SizedBox(height: 20),
+            Text(
+              "onboardTitle".tr(),
+              style: StyleApp.titleStyleLocalize.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              "onboardText".tr(),
+              style: StyleApp.descriptionStyleLocalize.copyWith(
+                color: Theme.of(context).colorScheme.secondary,
+              ),
+            ),
+            const SizedBox(height: 30),
+            _buildSelectionRow(
+              context,
+              title: "lung".tr(),
+              options: [
+                _buildOption(
+                  context,
+                  label: StringApp.en,
+                  isSelected: isEnglish,
+                  onTap: () => context.setLocale(const Locale('en', 'US')),
+                ),
+                _buildOption(
+                  context,
+                  label: StringApp.ar,
+                  isSelected: isArabic,
+                  onTap: () => context.setLocale(const Locale('ar', 'EG')),
+                ),
               ],
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text("lung".tr(),
-                  style: StyleApp.titleStyleLocalize.copyWith(
-                      color: Theme.of(context).colorScheme.primary
-                  ),),
-                Row(
-                  spacing: 6,
-                  children: [
-                    InkWell(
-                      onTap: (){
-                        context.setLocale(Locale('en', 'US'));
-                      },
-                      child: Container(
-                          padding: EdgeInsets.symmetric(vertical:7,horizontal: 16),
-                          decoration: BoxDecoration(
-                             color: context.locale == Locale('en', 'US')? Theme.of(context).colorScheme.primary:Theme.of(context).colorScheme.onError,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(StringApp.en,
-                            textAlign: TextAlign.center,
-                            style: StyleApp.titleStyleLocalize.
-                            copyWith(
-                              color:context.locale == Locale('ar', 'EG')? Theme.of(context).colorScheme.primary:Theme.of(context).colorScheme.onError,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                            ))
-                          ),
-                    ),
-                    InkWell(
-                      onTap: (){
-                        context.setLocale(Locale('ar', 'EG'));
-                      },
-                      child: Container(
-                          padding: EdgeInsets.symmetric(vertical:7,horizontal: 16),
-                          decoration: BoxDecoration(
-                            color:context.locale == Locale('ar', 'EG')? Theme.of(context).colorScheme.primary:Theme.of(context).colorScheme.onError,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(StringApp.ar,
-                            textAlign: TextAlign.center,
-                            style: StyleApp.titleStyleLocalize.
-                            copyWith(
-                              color:context.locale == Locale('ar', 'EG')? Theme.of(context).colorScheme.onError: Theme.of(context).colorScheme.primary ,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                            ))
-                          ),
-                    ),
-
-                  ]
-                )
-              ]
+            const SizedBox(height: 20),
+            _buildSelectionRow(
+              context,
+              title: "theme".tr(),
+              options: [
+                _buildIconOption(
+                  context,
+                  icon: ImageApp.lightMode,
+                  isSelected: !isDarkMode,
+                  onTap: () => provider.changeTheme(ThemeMode.light),
+                ),
+                _buildIconOption(
+                  context,
+                  icon: ImageApp.darkMode,
+                  isSelected: isDarkMode,
+                  onTap: () => provider.changeTheme(ThemeMode.dark),
+                ),
+              ],
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text("theme".tr(),style: StyleApp.titleStyleLocalize.copyWith(
-                  color: Theme.of(context).colorScheme.primary
-                ),),
-                Row(
-                  spacing: 6,
-                  children: [
-                    Container(
-                        padding: EdgeInsets.symmetric(vertical:7,horizontal: 16),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.primary ,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: ImageIcon(AssetImage(ImageApp.lightMode),color:Theme.of(context).colorScheme.onError,size: 30,)
-                        ),
-                    Container(
-                        padding: EdgeInsets.symmetric(vertical:7,horizontal: 16),
-                        decoration: BoxDecoration(
-                          color:  Theme.of(context).colorScheme.onError,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child:  ImageIcon(AssetImage(ImageApp.darkMode),color:Theme.of(context).colorScheme.primary,size: 30,)
-                        ),
-
-                  ]
-                )
-              ]
-            ),
-            SizedBox(height: 5,),
+            const SizedBox(height: 40),
             ElevatedButton(
-
               onPressed: () {
                 Navigator.pushNamed(context, OnboardingScreen.routeName);
               },
               style: ElevatedButton.styleFrom(
-                padding: EdgeInsets.symmetric(vertical: 10),
+                padding: const EdgeInsets.symmetric(vertical: 16),
                 backgroundColor: Theme.of(context).colorScheme.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
-            ),
-              child: Text("letsGo".tr()
-                  ,style: StyleApp.titleStyleLocalize.
-                  copyWith(
-                      color: Theme.of(context).colorScheme.onPrimary
-                  )
+              ),
+              child: Text(
+                "letsGo".tr(),
+                style: StyleApp.titleStyleLocalize.copyWith(
+                  color: Colors.white,
+                ),
               ),
             ),
+            const SizedBox(height: 20),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSelectionRow(BuildContext context, {required String title, required List<Widget> options}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: StyleApp.titleStyleLocalize.copyWith(
+            color: Theme.of(context).colorScheme.primary,
+            fontSize: 20,
+          ),
+        ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: options.expand((widget) => [widget, const SizedBox(width: 8)]).toList()..removeLast(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOption(BuildContext context, {required String label, required bool isSelected, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+        decoration: BoxDecoration(
+          color: isSelected ? Theme.of(context).colorScheme.primary : Colors.transparent,
+          border: Border.all(color: Theme.of(context).colorScheme.primary),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          label,
+          style: StyleApp.titleStyleLocalize.copyWith(
+            color: isSelected ? Colors.white : Theme.of(context).colorScheme.primary,
+            fontSize: 16,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIconOption(BuildContext context, {required String icon, required bool isSelected, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: isSelected ? Theme.of(context).colorScheme.primary : Colors.transparent,
+          border: Border.all(color: Theme.of(context).colorScheme.primary),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: ImageIcon(
+          AssetImage(icon),
+          color: isSelected ? Colors.white : Theme.of(context).colorScheme.primary,
+          size: 24,
         ),
       ),
     );
